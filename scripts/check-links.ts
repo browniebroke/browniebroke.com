@@ -107,31 +107,64 @@ function readRedirects(): Redirect[] {
   return [...fromAstro, ...fromNetlify];
 }
 
+const TAG_NAME = /<([a-z][a-z0-9-]*)/iy;
+const ATTRIBUTE =
+  /[\s/]*([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/y;
+const LINK_ATTRIBUTES = new Set(["href", "src", "srcset"]);
+// Elements whose content is raw text, not markup
+const RAW_TEXT_TAGS = new Set(["script", "style"]);
+
+function addAttributeLinks(refs: string[], name: string, raw: string): void {
+  const value = decodeEntities(raw);
+  if (name === "srcset" && !value.startsWith("data:")) {
+    for (const candidate of value.split(",")) {
+      refs.push(candidate.trim().split(/\s+/)[0] ?? "");
+    }
+  } else {
+    refs.push(value);
+  }
+}
+
+// Values of href, src and srcset attributes, read with a small scanner that
+// steps over comments and the content of script and style elements.
 function linksInHtml(html: string): string[] {
-  const cleaned = html
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/(<(script|style)\b[^>]*>)[\s\S]*?(<\/\2>)/gi, "$1$3");
   const refs: string[] = [];
-  const tags = cleaned.matchAll(
-    /<[a-z][a-z0-9-]*(?:"[^"]*"|'[^']*'|[^"'>])*>/gi,
-  );
-  for (const [tag] of tags) {
-    const attributes = tag.matchAll(
-      /\s(href|src|srcset)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi,
-    );
-    for (const attribute of attributes) {
+  const lower = html.toLowerCase();
+  let pos = html.indexOf("<");
+  while (pos !== -1) {
+    if (html.startsWith("<!--", pos)) {
+      const end = html.indexOf("-->", pos + 4);
+      pos = end === -1 ? -1 : html.indexOf("<", end + 3);
+      continue;
+    }
+    TAG_NAME.lastIndex = pos;
+    const tag = TAG_NAME.exec(html);
+    if (tag === null) {
+      pos = html.indexOf("<", pos + 1);
+      continue;
+    }
+    const tagName = (tag[1] ?? "").toLowerCase();
+    pos = TAG_NAME.lastIndex;
+    while (pos < html.length && html[pos] !== ">") {
+      ATTRIBUTE.lastIndex = pos;
+      const attribute = ATTRIBUTE.exec(html);
+      if (attribute === null) {
+        pos += 1;
+        continue;
+      }
+      pos = ATTRIBUTE.lastIndex;
       const name = (attribute[1] ?? "").toLowerCase();
-      const value = decodeEntities(
-        attribute[2] ?? attribute[3] ?? attribute[4] ?? "",
-      );
-      if (name === "srcset" && !value.startsWith("data:")) {
-        for (const candidate of value.split(",")) {
-          refs.push(candidate.trim().split(/\s+/)[0] ?? "");
-        }
-      } else {
-        refs.push(value);
+      const raw = attribute[2] ?? attribute[3] ?? attribute[4];
+      if (LINK_ATTRIBUTES.has(name) && raw !== undefined) {
+        addAttributeLinks(refs, name, raw);
       }
     }
+    pos += 1;
+    if (RAW_TEXT_TAGS.has(tagName)) {
+      const end = lower.indexOf(`</${tagName}`, pos);
+      pos = end === -1 ? html.length : end;
+    }
+    pos = html.indexOf("<", pos);
   }
   return refs;
 }
