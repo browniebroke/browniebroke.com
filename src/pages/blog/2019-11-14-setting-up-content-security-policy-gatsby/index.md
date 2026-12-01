@@ -121,7 +121,7 @@ module.exports = {
 };
 ```
 
-At this point, it all [look good visually](https://5dc9d3e45c60a70008e187a5--browniebroke.netlify.com/), but when checking [security headers](secutiryheaders.com), I still had a B grade:
+At this point, it all [look good visually](https://5dc9d3e45c60a70008e187a5--browniebroke.netlify.com/), but when checking [security headers](https://securityheaders.com/), I still had a B grade:
 
 ![B Grade](_04-b-grade-security-headers.png "B Grade")
 
