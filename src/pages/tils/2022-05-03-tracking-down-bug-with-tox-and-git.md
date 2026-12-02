@@ -5,7 +5,7 @@ title: "Tracking down a bug with tox and git"
 
 Today I wanted to track down what broke the CI of an open source library ([django-coverage-plugin](https://github.com/nedbat/django_coverage_plugin)) which is testing against Django main branch.
 
-The build was passing recently, but broke a few days ago. I needed to run something like [a git bisect](<(https://git-scm.com/docs/git-bisect)>), except it was not on the project itself (which hadn't changed much) but on Django, while running the project's test suite.
+The build was passing recently, but broke a few days ago. I needed to run something like [a git bisect](https://git-scm.com/docs/git-bisect), except it was not on the project itself (which hadn't changed much) but on Django, while running the project's test suite.
 
 The project is tested with [tox](https://tox.wiki/en/latest/), which I used to run an isolated environment to install a version of Django from an archive based on a git commit, which GitHub exposes:
 
