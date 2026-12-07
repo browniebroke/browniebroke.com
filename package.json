@@ -16,7 +16,7 @@
     "@astrojs/ts-plugin": "1.11.0",
     "@fontsource/cabin-condensed": "5.3.1",
     "@fontsource/patua-one": "5.3.1",
-    "@shikijs/transformers": "4.6.0",
+    "@shikijs/transformers": "4.6.1",
     "@tailwindcss/postcss": "4.3.5",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.4.14",
