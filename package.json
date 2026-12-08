@@ -59,7 +59,7 @@
     "format": "prettier --write ."
   },
   "overrides": {
-    "vite": "8.4.1"
+    "vite": "8.4.2"
   },
   "renovate": {
     "extends": [
