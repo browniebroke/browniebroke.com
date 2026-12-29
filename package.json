@@ -19,7 +19,7 @@
     "@shikijs/transformers": "4.8.3",
     "@tailwindcss/postcss": "4.3.5",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.5.4",
+    "astro": "7.5.5",
     "markdown-it": "15.2.2",
     "mdast-util-to-string": "4.0.0",
     "react": "19.3.1",
